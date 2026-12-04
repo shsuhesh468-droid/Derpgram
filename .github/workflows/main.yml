@@ -20,54 +20,18 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - - name: Setup Android SDK
-  run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-
-
-      - name: Apply Derpgram Branding & Avatar
-        run: |
-          pip install pillow
-          python3 -c '
-          import os, urllib.request
-          from PIL import Image
-
-          try:
-              req = urllib.request.Request("https://ibb.co", headers={"User-Agent": "Mozilla/5.0"})
-              with urllib.request.urlopen(req) as resp, open("avatar.jpg", "wb") as out:
-                  out.write(resp.read())
-              img = Image.open("avatar.jpg").convert("RGBA")
-              w, h = img.size
-              m = min(w, h)
-              img = img.crop(((w - m)//2, (h - m)//2, (w + m)//2, (h + m)//2))
-              has_img = True
-          except Exception as e:
-              print("Avatar skip:", e)
-              has_img = False
-
-          for root, dirs, files in os.walk("TMessagesProj"):
-              for f in files:
-                  p = os.path.join(root, f)
-                  if f == "strings.xml":
-                      txt = open(p, encoding="utf-8", errors="ignore").read()
-                      txt = txt.replace(">Telegram<", ">Derpgram<").replace(">Telegram FOSS<", ">Derpgram<")
-                      txt = txt.replace(">Data and Storage<", ">Data and Storage • Derpgram<").replace(">Данные и память<", ">Данные и память • Derpgram<")
-                      open(p, "w", encoding="utf-8").write(txt)
-                  if has_img and f in ["ic_launcher.png", "ic_launcher_round.png"]:
-                      try:
-                          old = Image.open(p)
-                          img.resize(old.size, Image.Resampling.LANCZOS).save(p)
-                      except:
-                          pass
-          print("DERPGRAM_PATCHED_OK")
-          '
+      - name: Setup Android SDK
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Build APK
         run: |
           chmod +x gradlew
           ./gradlew assembleAfatDebug --stacktrace || ./gradlew assembleDebug --stacktrace
 
-      - name: Upload Derpgram APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Derpgram-APK
           path: "**/*.apk"
+defaults:
+  
